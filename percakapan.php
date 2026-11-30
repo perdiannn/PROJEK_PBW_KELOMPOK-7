@@ -120,12 +120,12 @@ require 'includes/header.php'; ?>
             <button class="btn btn-send">Kirim</button>
         </form>
     <?php else: ?>
-        <p class="mut" style="margin-top:10px; font-size:13px;"><i>ℹAkun Administrator memantau percakapan dalam mode baca (read-only).</i></p>
+        <p class="mut" style="margin-top:10px; font-size:13px;"><i>Administrator hanyamemantau percakapan dalam mode baca (read-only).</i></p>
     <?php endif; ?>
 </div>
 <div class="box">
     <h3>Usulan Jadwal & Kesepakatan Harga</h3>
-    <p class="mut" style="margin-top:0;">Pihak yang mengajukan usulan tidak dapat menyetujui usulannya sendiri. Persetujuan hanya dapat diberikan oleh pihak lawan.</p>
+    <p class="mut" style="margin-top:0;">Pihak yang mengajukan usulan tidak dapat menyetujui usulannya sendiri. Persetujuan hanya dapat diberikan oleh pihak agen.</p>
 
     <?php
     $activeProposal = null;
@@ -165,7 +165,7 @@ require 'includes/header.php'; ?>
                     </form>
                 </div>
             <?php elseif ((int)$activeProposal['id_pengusul'] === (int)$u['id']): ?>
-                <small class="mut">ℹAnda yang mengajukan usulan ini. Menunggu tanggapan dari pihak lawan.</small>
+                <small class="mut">ℹAnda yang mengajukan usulan ini. Menunggu tanggapan dari pihak agen.</small>
             <?php endif; ?>
         </div>
     <?php endif; ?>
