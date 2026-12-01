@@ -1,15 +1,26 @@
 <?php
+// includes/negosiasi.php - fungsi bantu NEGOSIASI agen <-> pembeli (usulan jadwal survei & harga, saling approve).
+// CATATAN PENTING TENTANG PEMAKAIAN SAAT INI:
+//  - detail.php memanggil neg_buat() (yang memakai neg_nilai()) untuk membuat usulan awal saat pembeli mengirim minat.
+//  - Halaman percakapan.php (dipakai pengajuan.php, akun.php, agen/permintaan.php) memiliki logika proses sendiri.
+//  - Fungsi neg_ambil, neg_proses, neg_panel, neg_survei, neg_chat dkk. belum dipanggil dari halaman mana pun.
+//    Bila ingin dipakai, query-nya perlu disesuaikan dengan skema sipro.sql terbaru (kolom jadwal_survei.id_usulan,
+//    nilai status_survei 'Dijadwalkan', dan transaksi_penjualan.id_permintaan).
 // Logika bersama agen <-> pembeli untuk satu pengajuan (permintaan):
 //   - usulan jadwal survei & harga yang harus disetujui pihak lawan (saling approve)
 //   - percakapan dua arah
 // Dipakai oleh admin/permintaan.php (agen) dan pengajuan.php (pembeli).
 // Admin tidak ikut di sini: admin hanya mengelola data properti & akun agen.
 
+// Status pengajuan yang dianggap TUTUP: tidak boleh ada usulan/pesan baru lagi.
 const STATUS_TUTUP = ['Selesai', 'Dibatalkan'];
 
 // DATA
 
 // Ambil pengajuan beserta pengecekan akses: pembeli hanya miliknya, agen hanya properti yang ia pegang.
+// neg_ambil(): mengambil satu pengajuan (permintaan) lengkap dengan data properti, pembeli, dan agen.
+// Sekaligus pengecekan HAK AKSES: pembeli hanya boleh melihat miliknya, agen hanya properti yang ia tangani.
+// Mengembalikan null bila tidak ada/tidak berhak.
 function neg_ambil(PDO $pdo, int $id, array $u)
 {
     $s = $pdo->prepare(
@@ -25,14 +36,19 @@ function neg_ambil(PDO $pdo, int $id, array $u)
     );
     $s->execute([$id]);
     $r = $s->fetch();
+    // Pengajuan tidak ditemukan.
     if (!$r) return null;
+    // Pembeli lain tidak boleh membuka pengajuan orang lain.
     if ($u['role'] === 'pembeli' && (int)$r['id_user'] !== (int)$u['id']) return null;
+    // Agen hanya boleh membuka pengajuan untuk properti yang ia pegang.
     if ($u['role'] === 'agen' && (int)$r['id_agen'] !== (int)$u['id']) return null;
     if (!in_array($u['role'], ['pembeli', 'agen'], true)) return null;
     return $r;
 }
 
 // Properti kembali "Tersedia" bila tidak ada lagi pengajuan yang sudah sepakat harga.
+// neg_lepas_properti(): mengembalikan status properti dari 'Dalam Negosiasi' menjadi 'Tersedia'
+// bila sudah tidak ada pengajuan lain yang berstatus 'Harga Disepakati' (NOT EXISTS pada subquery).
 function neg_lepas_properti(PDO $pdo, int $idProperti): void
 {
     $pdo->prepare(
@@ -46,6 +62,10 @@ function neg_lepas_properti(PDO $pdo, int $idProperti): void
 // VALIDASI INPUT
 
 // Mengembalikan [tanggal|null, harga|null] dari $_POST sesuai jenis usulan.
+// neg_nilai(): memvalidasi isian usulan dari form dan mengembalikan [tanggal, harga].
+// - Jadwal: format datetime-local harus valid dan berada di masa depan.
+// - Harga : hanya digit yang diambil, harus > 0 dan maksimal 13 digit.
+// Jika tidak valid melempar DomainException (pesan ditampilkan ke user).
 function neg_nilai(string $jenis): array
 {
     if ($jenis === 'Jadwal') {
@@ -64,6 +84,8 @@ function neg_nilai(string $jenis): array
 }
 
 // Syarat umum sebelum boleh membuat usulan baru.
+// neg_boleh_usul(): syarat umum sebelum usulan baru boleh dibuat:
+// pengajuan belum ditutup, jenis valid, properti belum terjual, dan harga belum disepakati.
 function neg_boleh_usul(PDO $pdo, int $idPermintaan, int $idProperti, string $status, string $jenis): void
 {
     if (in_array($status, STATUS_TUTUP, true)) throw new DomainException('Pengajuan ini sudah ditutup.');
@@ -74,6 +96,8 @@ function neg_boleh_usul(PDO $pdo, int $idPermintaan, int $idProperti, string $st
     if ($jenis === 'Harga' && $status === 'Harga Disepakati') throw new DomainException('Harga sudah disepakati.');
 }
 
+// neg_buat(): menyimpan satu usulan baru (jadwal/harga) ke tabel usulan dengan status awal 'Menunggu'.
+// $induk dipakai untuk usulan tandingan (menunjuk usulan sebelumnya). DIPAKAI oleh detail.php.
 function neg_buat(PDO $pdo, int $idPermintaan, int $idPengusul, string $jenis, $induk = null): void
 {
     [$tgl, $harga] = neg_nilai($jenis);
@@ -85,6 +109,8 @@ function neg_buat(PDO $pdo, int $idPermintaan, int $idPengusul, string $jenis, $
 }
 
 // Ambil usulan yang masih Menunggu (dikunci) milik pengajuan ini.
+// neg_usulan_menunggu(): mengambil usulan yang masih 'Menunggu' dan MENGUNCI barisnya (FOR UPDATE)
+// agar tidak ada dua orang yang menanggapi usulan yang sama bersamaan.
 function neg_usulan_menunggu(PDO $pdo, int $idPermintaan, int $idUsulan): array
 {
     $s = $pdo->prepare('SELECT * FROM usulan WHERE id_usulan = ? AND id_permintaan = ? FOR UPDATE');
@@ -99,6 +125,10 @@ function neg_usulan_menunggu(PDO $pdo, int $idPermintaan, int $idUsulan): array
 // PROSES POST (agen & pembeli) 
 
 
+// neg_proses(): PEMROSES SEMUA AKSI form negosiasi (aksi dibaca dari $_POST['a']):
+//  pesan | usul | balas | setuju | tolak | batal | survei_status | status | catatan | transaksi
+// Seluruhnya dijalankan dalam satu TRANSACTION: jika ada kesalahan, semua perubahan dibatalkan (rollBack).
+// Setelah selesai: flash message lalu redirect ke $back.
 function neg_proses(PDO $pdo, array $r, array $u, string $back): void
 {
     $id = (int)$r['id_permintaan'];
@@ -108,9 +138,11 @@ function neg_proses(PDO $pdo, array $r, array $u, string $back): void
     $ok = '';
 
     try {
+        // Mulai transaksi database: perubahan baru permanen setelah commit().
         $pdo->beginTransaction();
 
         // Kunci baris pengajuan: dua klik / dua pihak bersamaan diproses berurutan.
+        // Kunci baris pengajuan (FOR UPDATE) agar proses dua pihak yang bersamaan diproses berurutan.
         $st = $pdo->prepare('SELECT status, id_properti, id_user, harga_sepakat FROM permintaan WHERE id_permintaan = ? FOR UPDATE');
         $st->execute([$id]);
         $cur = $st->fetch();
@@ -118,6 +150,7 @@ function neg_proses(PDO $pdo, array $r, array $u, string $back): void
         $idProp = (int)$cur['id_properti'];
         $tutup = in_array($status, STATUS_TUTUP, true);
 
+        // AKSI 'pesan': kirim chat (tidak boleh kosong, maksimal 2000 karakter, pengajuan harus belum ditutup).
         if ($a === 'pesan') {
             $isi = trim((string)($_POST['isi'] ?? ''));
             if ($isi === '') throw new DomainException('Pesan tidak boleh kosong.');
@@ -125,6 +158,7 @@ function neg_proses(PDO $pdo, array $r, array $u, string $back): void
             $pdo->prepare('INSERT INTO pesan (id_permintaan, id_pengirim, isi) VALUES (?, ?, ?)')
                 ->execute([$id, $me, mb_substr($isi, 0, 2000)]);
             $ok = 'Pesan terkirim.';
+            // AKSI 'usul': membuat usulan baru. Hanya boleh satu usulan 'Menunggu' per jenis; usulan harga mengubah status pengajuan menjadi 'Negosiasi Harga'.
         } elseif ($a === 'usul') {
             $jenis = (string)($_POST['jenis'] ?? '');
             neg_boleh_usul($pdo, $id, $idProp, $status, $jenis);
@@ -138,29 +172,35 @@ function neg_proses(PDO $pdo, array $r, array $u, string $back): void
                 $pdo->prepare('UPDATE permintaan SET status = "Negosiasi Harga" WHERE id_permintaan = ?')->execute([$id]);
             }
             $ok = 'Usulan ' . strtolower($jenis) . ' dikirim. Menunggu tanggapan pihak lawan.';
+            // AKSI menanggapi usulan lawan: balas (tandingan) / setuju / tolak. Pengusul tidak boleh menanggapi usulannya sendiri.
         } elseif ($a === 'balas' || $a === 'setuju' || $a === 'tolak') {
             $x = neg_usulan_menunggu($pdo, $id, (int)($_POST['id_usulan'] ?? 0));
             if ((int)$x['id_pengusul'] === $me) {
                 throw new DomainException('Anda tidak bisa menanggapi usulan Anda sendiri.');
             }
             if ($tutup) throw new DomainException('Pengajuan ini sudah ditutup.');
+            // Query untuk menandai usulan sudah ditanggapi (status + waktu respons). Syarat status='Menunggu' mencegah respons ganda.
             $tandai = 'UPDATE usulan SET status = ?, responded_at = NOW() WHERE id_usulan = ? AND status = "Menunggu"';
 
             if ($a === 'tolak') {
                 $pdo->prepare($tandai)->execute(['Ditolak', $x['id_usulan']]);
                 $ok = 'Usulan ditolak.';
+                // BALAS: usulan lama ditolak lalu dibuat usulan baru (tandingan) atas nama penanggap.
             } elseif ($a === 'balas') {
                 // Penawaran balik: usulan lama ditolak, usulan baru dibuat atas nama penanggap.
                 neg_boleh_usul($pdo, $id, $idProp, $status, $x['jenis']);
                 $pdo->prepare($tandai)->execute(['Ditolak', $x['id_usulan']]);
                 neg_buat($pdo, $id, $me, $x['jenis'], $x['id_usulan']);
                 $ok = 'Usulan tandingan dikirim.';
+                // SETUJU: efeknya berbeda untuk jadwal dan harga.
             } else { // setuju
+                // Persetujuan JADWAL: tanggal harus masih di masa depan, lalu dicatat sebagai jadwal survei resmi dan status pengajuan menjadi 'Survei Dijadwalkan'.
                 if ($x['jenis'] === 'Jadwal') {
                     if (strtotime($x['tanggal_usulan']) <= time()) {
                         throw new DomainException('Tanggal usulan sudah lewat. Minta/ajukan tanggal baru.');
                     }
                     $pdo->prepare($tandai)->execute(['Disetujui', $x['id_usulan']]);
+                    // Mencatat jadwal survei yang sudah disetujui kedua pihak.
                     $pdo->prepare('INSERT INTO jadwal_survei (id_permintaan, tanggal_survei, status_survei) VALUES (?, ?, "Dikonfirmasi")')
                         ->execute([$id, $x['tanggal_usulan']]);
                     if ($status !== 'Harga Disepakati') {
@@ -168,22 +208,27 @@ function neg_proses(PDO $pdo, array $r, array $u, string $back): void
                     }
                     $ok = 'Jadwal survei disetujui dan terkonfirmasi.';
                 } else {
+                    // Persetujuan HARGA: kunci baris properti dan pastikan belum terjual.
                     $sp = $pdo->prepare('SELECT status FROM properti WHERE id_properti = ? FOR UPDATE');
                     $sp->execute([$idProp]);
                     if ($sp->fetchColumn() === 'Terjual') throw new DomainException('Properti sudah terjual.');
                     $pdo->prepare($tandai)->execute(['Disetujui', $x['id_usulan']]);
+                    // Simpan harga kesepakatan dan ubah status pengajuan menjadi 'Harga Disepakati'.
                     $pdo->prepare('UPDATE permintaan SET status = "Harga Disepakati", harga_sepakat = ? WHERE id_permintaan = ?')
                         ->execute([$x['harga_usulan'], $id]);
+                    // Properti yang tadinya 'Tersedia' berubah menjadi 'Dalam Negosiasi'.
                     $pdo->prepare('UPDATE properti SET status = "Dalam Negosiasi" WHERE id_properti = ? AND status = "Tersedia"')
                         ->execute([$idProp]);
                     $ok = 'Harga disetujui kedua pihak.';
                 }
             }
+            // AKSI 'batal': pengusul membatalkan usulannya sendiri selama masih 'Menunggu'.
         } elseif ($a === 'batal') {
             $x = neg_usulan_menunggu($pdo, $id, (int)($_POST['id_usulan'] ?? 0));
             if ((int)$x['id_pengusul'] !== $me) throw new DomainException('Hanya pengusul yang bisa membatalkan usulan.');
             $pdo->prepare('UPDATE usulan SET status = "Dibatalkan", responded_at = NOW() WHERE id_usulan = ?')->execute([$x['id_usulan']]);
             $ok = 'Usulan dibatalkan.';
+            // AKSI 'survei_status': mengubah status jadwal survei. Hanya agen yang boleh menandai 'Selesai'; kedua pihak boleh 'Dibatalkan'.
         } elseif ($a === 'survei_status') {
             $ss = (string)($_POST['ss'] ?? '');
             if (!in_array($ss, ['Selesai', 'Dibatalkan'], true)) throw new DomainException('Status tidak valid.');
@@ -193,6 +238,7 @@ function neg_proses(PDO $pdo, array $r, array $u, string $back): void
             $q->execute([$ss, (int)($_POST['sid'] ?? 0), $id]);
             if (!$q->rowCount()) throw new DomainException('Jadwal tidak ditemukan atau sudah diproses.');
             $ok = 'Status survei diperbarui.';
+            // AKSI 'status': agen menandai 'Dihubungi', atau salah satu pihak membatalkan pengajuan (usulan yang masih menunggu ikut dibatalkan).
         } elseif ($a === 'status') {
             $to = (string)($_POST['status'] ?? '');
             if ($tutup) throw new DomainException('Pengajuan ini sudah ditutup.');
@@ -208,11 +254,13 @@ function neg_proses(PDO $pdo, array $r, array $u, string $back): void
             } else {
                 throw new DomainException('Perubahan status tidak diizinkan.');
             }
+            // AKSI 'catatan': catatan internal agen (tindak_lanjut), tidak tampil ke pembeli.
         } elseif ($a === 'catatan' && $agen) {
             $cat = trim((string)($_POST['catatan'] ?? ''));
             if ($cat === '') throw new DomainException('Catatan tidak boleh kosong.');
             $pdo->prepare('INSERT INTO tindak_lanjut (id_permintaan, id_agen, catatan) VALUES (?, ?, ?)')->execute([$id, $me, $cat]);
             $ok = 'Catatan internal disimpan.';
+            // AKSI 'transaksi': agen mencatat penjualan. Syarat: harga sudah disepakati kedua pihak dan properti belum terjual.
         } elseif ($a === 'transaksi' && $agen) {
             if ($status !== 'Harga Disepakati' || $cur['harga_sepakat'] === null) {
                 throw new DomainException('Transaksi hanya bisa dicatat setelah harga disetujui kedua pihak.');
@@ -223,6 +271,7 @@ function neg_proses(PDO $pdo, array $r, array $u, string $back): void
             $pdo->prepare('INSERT INTO transaksi_penjualan (id_properti, id_pembeli, tanggal_transaksi, harga_final) VALUES (?, ?, CURDATE(), ?)')
                 ->execute([$idProp, $cur['id_user'], $cur['harga_sepakat']]);
             $pdo->prepare('UPDATE properti SET status = "Terjual" WHERE id_properti = ?')->execute([$idProp]);
+            // (Komentar bawaan) Setelah terjual, usulan terbuka dan pengajuan pembeli lain untuk properti yang sama otomatis ditutup.
             // Tutup semua usulan terbuka & pengajuan lain untuk properti ini
             $pdo->prepare(
                 'UPDATE usulan x JOIN permintaan q ON q.id_permintaan = x.id_permintaan
@@ -237,15 +286,19 @@ function neg_proses(PDO $pdo, array $r, array $u, string $back): void
             throw new DomainException('Aksi tidak dikenal.');
         }
 
+        // Semua langkah berhasil: simpan permanen perubahan ke database.
         $pdo->commit();
         flash($ok);
+        // Kesalahan yang disengaja (validasi): batalkan perubahan dan tampilkan pesannya sebagai pesan error.
     } catch (DomainException $ex) {
         if ($pdo->inTransaction()) $pdo->rollBack();
         flash($ex->getMessage(), true);
+        // Kesalahan tak terduga (mis. error database): batalkan perubahan lalu lempar ulang agar terlihat.
     } catch (Throwable $ex) {
         if ($pdo->inTransaction()) $pdo->rollBack();
         throw $ex;
     }
+    // Redirect kembali ke halaman asal (pola Post-Redirect-Get agar refresh tidak mengirim ulang form).
     header('Location: ' . $back);
     exit;
 }
@@ -254,12 +307,14 @@ function neg_proses(PDO $pdo, array $r, array $u, string $back): void
 // TAMPILAN (dipanggil di dalam halaman, setelah header)
 
 
+// neg_label_nilai(): teks nilai sebuah usulan, tanggal (format d/m/Y H:i) untuk jadwal atau Rupiah untuk harga.
 function neg_label_nilai(array $x): string
 {
     return $x['jenis'] === 'Jadwal' ? tgl($x['tanggal_usulan']) : rp($x['harga_usulan']);
 }
 
 // Input nilai usulan (tanggal atau nominal)
+// neg_input(): membuat elemen input sesuai jenis usulan (datetime-local untuk jadwal, angka untuk harga).
 function neg_input(string $jenis, string $nilai = ''): string
 {
     if ($jenis === 'Jadwal') {
@@ -268,6 +323,7 @@ function neg_input(string $jenis, string $nilai = ''): string
     return '<input type="number" name="harga" min="1" step="1" placeholder="Nominal harga (Rp)" value="' . e($nilai) . '" required>';
 }
 
+// neg_form_aksi(): membuat form kecil berisi satu tombol aksi (setuju/tolak/batal) dengan token csrf dan konfirmasi opsional.
 function neg_form_aksi(string $a, int $idUsulan, string $label, string $kelas = '', string $konfirm = ''): string
 {
     return '<form method="post" class="inline"' . ($konfirm ? ' onsubmit="return confirm(\'' . e($konfirm) . '\')"' : '') . '>' . csrf()
@@ -276,17 +332,21 @@ function neg_form_aksi(string $a, int $idUsulan, string $label, string $kelas = 
         . '<button class="' . e($kelas) . '">' . e($label) . '</button></form>';
 }
 
+// neg_panel(): menampilkan panel negosiasi satu jenis ('Jadwal' atau 'Harga'):
+// usulan yang sedang menunggu (beserta tombol sesuai siapa yang melihat), form usulan baru, dan riwayat usulan.
 function neg_panel(PDO $pdo, array $r, array $u, string $jenis): void
 {
     $me = (int)$u['id'];
     $tutup = in_array($r['status'], STATUS_TUTUP, true);
     $terjual = ($r['status_properti'] === 'Terjual');
+    // Nama pihak lawan bicara: bagi agen lawannya pembeli, bagi pembeli lawannya agen.
     $lawan = $u['role'] === 'agen' ? $r['nama_pembeli'] : $r['nama_agen'];
 
     $s = $pdo->prepare('SELECT x.*, pu.nama AS nama_pengusul FROM usulan x JOIN users pu ON pu.id_user = x.id_pengusul WHERE x.id_permintaan = ? AND x.jenis = ? ORDER BY x.id_usulan DESC');
     $s->execute([$r['id_permintaan'], $jenis]);
     $rows = $s->fetchAll();
     $pending = null;
+    // Mencari usulan yang masih 'Menunggu' (hanya boleh ada satu per jenis).
     foreach ($rows as $x) {
         if ($x['status'] === 'Menunggu') {
             $pending = $x;
@@ -296,6 +356,7 @@ function neg_panel(PDO $pdo, array $r, array $u, string $jenis): void
     $judul = $jenis === 'Jadwal' ? 'Jadwal Survei' : 'Negosiasi Harga';
     $harga_final = ($jenis === 'Harga' && $r['status'] === 'Harga Disepakati');
 ?>
+    <?php /* KOTAK PANEL NEGOSIASI. */ ?>
     <div class="box">
         <h3 style="margin-top:0"><?= e($judul) ?></h3>
         <?php if ($jenis === 'Harga'): ?>
@@ -305,6 +366,7 @@ function neg_panel(PDO $pdo, array $r, array $u, string $jenis): void
 
         <?php if ($jenis === 'Jadwal') neg_survei($pdo, $r, $u); ?>
 
+        <?php /* Ada usulan menunggu: tampilkan sesuai peran. Pengusul hanya bisa membatalkan; pihak lawan bisa setuju/tolak/tandingan. */ ?>
         <?php if ($pending): ?>
             <?php if ((int)$pending['id_pengusul'] === $me): ?>
                 <div class="alert">Anda mengusulkan <b><?= e(neg_label_nilai($pending)) ?></b>. Menunggu persetujuan <?= e($lawan) ?>.
@@ -330,6 +392,7 @@ function neg_panel(PDO $pdo, array $r, array $u, string $jenis): void
                     </div>
                 </div>
             <?php endif; ?>
+            <?php /* Kondisi lain: pengajuan ditutup / properti terjual / harga sudah disepakati -> tidak ada form usulan baru. */ ?>
         <?php elseif ($tutup): ?>
             <p class="mut">Pengajuan sudah ditutup.</p>
         <?php elseif ($terjual): ?>
@@ -338,6 +401,7 @@ function neg_panel(PDO $pdo, array $r, array $u, string $jenis): void
             <div class="alert ok">Harga sudah disepakati kedua pihak.</div>
         <?php else: ?>
             <form class="row" method="post"><?= csrf() ?>
+                <?php /* FORM USUL BARU: dikirim dengan aksi 'usul'. */ ?>
                 <input type="hidden" name="a" value="usul">
                 <input type="hidden" name="jenis" value="<?= e($jenis) ?>">
                 <?= neg_input($jenis) ?>
@@ -346,6 +410,7 @@ function neg_panel(PDO $pdo, array $r, array $u, string $jenis): void
             </form>
         <?php endif; ?>
 
+        <?php /* RIWAYAT USULAN jenis ini (terbaru di atas). */ ?>
         <?php if ($rows): ?>
             <table style="margin-top:12px">
                 <tr>
@@ -371,6 +436,7 @@ function neg_panel(PDO $pdo, array $r, array $u, string $jenis): void
 }
 
 // Jadwal survei yang sudah disetujui kedua pihak
+// neg_survei(): menampilkan daftar jadwal survei yang sudah disetujui beserta tombol 'Tandai selesai' (agen) / 'Batalkan'.
 function neg_survei(PDO $pdo, array $r, array $u): void
 {
     $tutup = in_array($r['status'], STATUS_TUTUP, true);
@@ -404,6 +470,7 @@ function neg_survei(PDO $pdo, array $r, array $u): void
 }
 
 // Percakapan dua arah
+// neg_chat(): menampilkan percakapan dua arah (pesan awal pembeli + chat berikutnya) dan form kirim pesan.
 function neg_chat(PDO $pdo, array $r, array $u): void
 {
     $me = (int)$u['id'];
@@ -440,4 +507,6 @@ function neg_chat(PDO $pdo, array $r, array $u): void
 }
 
 // Jumlah usulan yang menunggu tanggapan SAYA (untuk lencana notifikasi di daftar)
+// Potongan subquery SQL: jumlah usulan 'Menunggu' yang diajukan ORANG LAIN (id_pengusul <> ?).
+// Dipakai untuk lencana 'perlu respons'. Tanda ? diisi id user yang sedang login.
 const SQL_PERLU_RESPONS = '(SELECT COUNT(*) FROM usulan x WHERE x.id_permintaan = r.id_permintaan AND x.status = "Menunggu" AND x.id_pengusul <> ?)';

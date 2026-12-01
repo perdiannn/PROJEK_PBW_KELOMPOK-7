@@ -1,8 +1,16 @@
 <?php
+// agen/permintaan.php - DAFTAR PENGAJUAN CALON PEMBELI untuk properti yang ditangani agen.
+// Dari sini agen membuka percakapan.php untuk chat, konfirmasi jadwal, negosiasi harga, dan catat transaksi.
 require_once '../config.php';
+// Hanya agen.
 need(['agen']);
 $u = user();
 
+// Query daftar pengajuan untuk properti milik agen (WHERE p.id_agen = ?). Kolom tambahan (subquery):
+//  - total_pesan  : jumlah chat
+//  - butuh_respon : usulan 'Menunggu' dari pembeli (id_pengusul != agen ini)
+//  - survei       : tanggal survei terdekat yang sudah terjadwal
+// Diurutkan: yang butuh respons paling atas, lalu yang terbaru.
 $s = $pdo->prepare(
     'SELECT r.*, b.nama AS nama_pembeli, b.email AS email_pembeli, b.telepon AS telepon_pembeli,
             p.judul, p.tipe, p.harga,
@@ -15,9 +23,11 @@ $s = $pdo->prepare(
     WHERE p.id_agen = ?
     ORDER BY butuh_respon DESC, r.tanggal DESC'
 );
+// Dua tanda ? diisi id agen yang login.
 $s->execute([$u['id'], $u['id']]);
 $rows = $s->fetchAll();
 
+// Judul halaman.
 $title = 'Pengajuan Pembeli (Agen)';
 require '../includes/header.php';
 ?>
@@ -26,6 +36,7 @@ require '../includes/header.php';
 
 <?php tampil_flash(); ?>
 
+<?php /* Tabel pengajuan (bisa discroll di layar kecil). */ ?>
 <div class="tablewrap">
     <table>
         <thead>
@@ -39,6 +50,7 @@ require '../includes/header.php';
             </tr>
         </thead>
         <tbody>
+            <?php /* Satu baris per pengajuan. */ ?>
             <?php foreach ($rows as $r): ?>
                 <tr>
                     <td><?= e(tgl($r['tanggal'])) ?></td>
@@ -55,6 +67,7 @@ require '../includes/header.php';
                         <?php if ($r['harga_sepakat']): ?>
                             <div class="mut" style="font-size:12px;margin-top:4px">Harga deal: <b><?= rp($r['harga_sepakat']) ?></b></div>
                         <?php endif; ?>
+                        <?php /* Penanda 'Perlu Respon' bila ada usulan pembeli yang menunggu jawaban agen. */ ?>
                         <?php if ($r['butuh_respon'] > 0): ?>
                             <div style="margin-top:4px"><span class="badge" style="background:#fef3c7;color:#92400e"> Perlu Respon</span></div>
                         <?php endif; ?>
@@ -63,10 +76,12 @@ require '../includes/header.php';
                         <?= $r['survei'] ? '<span class="tag" style="background:#e0f2fe;color:#0369a1">' . e(tgl($r['survei'])) . '</span>' : '<span class="mut">-</span>' ?>
                     </td>
                     <td>
+                        <?php /* Menuju ruang percakapan & negosiasi pengajuan ini. */ ?>
                         <a class="btn" href="<?= BASE ?>/percakapan.php?id=<?= (int)$r['id_permintaan'] ?>">Buka Percakapan</a>
                     </td>
                 </tr>
             <?php endforeach; ?>
+            <?php /* Pesan kosong bila belum ada pengajuan. */ ?>
             <?php if (!$rows): ?>
                 <tr>
                     <td colspan="6" class="mut" style="text-align:center;padding:24px">

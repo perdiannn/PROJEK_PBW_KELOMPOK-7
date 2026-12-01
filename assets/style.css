@@ -1,3 +1,9 @@
+/*
+ * style.css - SATU-SATUNYA FILE CSS PROYEK (dimuat di includes/header.php).
+ * Urutan isi: variabel warna -> layout dasar -> navigasi -> tombol -> kartu & grid -> form & tabel
+ * -> badge status -> footer -> negosiasi & chat -> dashboard.
+ */
+/* VARIABEL WARNA global. Dipakai dengan var(--nama), mis. color: var(--navy). Ubah di sini untuk mengganti tema seluruh situs. */
 :root {
   --navy: #0f2a43;
   --navy2: #1d4468;
@@ -7,9 +13,11 @@
   --mut: #6b7785;
   --line: #dde3ea;
 }
+/* Semua elemen memakai box-sizing border-box: lebar elemen sudah termasuk padding dan border (lebih mudah dihitung). */
 * {
   box-sizing: border-box;
 }
+/* Dasar halaman: font, warna, dan layout kolom (flex column) dengan tinggi minimal layar penuh. Ini yang membuat FOOTER selalu menempel di bawah. */
 body {
   margin: 0;
   font-family: "Segoe UI", Arial, sans-serif;
@@ -19,20 +27,24 @@ body {
   display: flex;
   flex-direction: column;
 }
+/* Tautan: warna biru tua tanpa garis bawah. */
 a {
   color: var(--navy2);
   text-decoration: none;
 }
+/* Pembungkus konten: lebar maksimal 1100px dan berada di tengah (margin: auto). */
 .wrap {
   max-width: 1100px;
   margin: auto;
   padding: 0 16px;
 }
+/* Area isi halaman: flex 1 0 auto = mengisi sisa tinggi layar sehingga footer terdorong ke bawah. */
 main.wrap {
   padding: 24px 16px;
   flex: 1 0 auto;
   width: 100%;
 }
+/* BILAH NAVIGASI: menempel di atas saat scroll (sticky), z-index tinggi agar di atas elemen lain. */
 .nav {
   background: var(--navy);
   position: sticky;
@@ -40,17 +52,20 @@ main.wrap {
   z-index: 1000;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
 }
+/* Isi navigasi: logo di kiri, menu di kanan, sejajar vertikal. */
 .nav .wrap {
   display: flex;
   justify-content: space-between;
   align-items: center;
   height: 60px;
 }
+/* Tautan menu berwarna putih dengan jarak antar menu. */
 .nav a {
   color: #fff;
   margin-left: 18px;
   font-size: 14px;
 }
+/* Logo SIPRO: tebal, huruf renggang, warna emas. */
 .nav .logo {
   font-weight: 700;
   letter-spacing: 3px;
@@ -58,17 +73,21 @@ main.wrap {
   color: var(--gold);
   margin: 0;
 }
+/* Baris tombol aksi (tombol berjajar dengan jarak 10px). */
 .actions {
-    display: flex;
-    align-items: center;
-    gap: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
+/* Form di dalam baris aksi tidak punya margin. */
 .actions form {
-    margin: 0;
+  margin: 0;
 }
+/* Tombol di dalam baris aksi tidak punya margin. */
 .actions button {
-    margin: 0;
+  margin: 0;
 }
+/* TOMBOL UTAMA (class .btn dan elemen button): latar emas, teks navy. !important agar warna teks tidak tertimpa warna tautan. */
 .btn,
 button {
   background: var(--gold);
@@ -81,15 +100,22 @@ button {
   font-size: 14px;
   display: inline-block;
 }
+/* Tombol SEKUNDER (.sec): latar putih dengan garis tepi. */
 .btn.sec,
 button.sec {
   background: #fff;
   border: 1px solid var(--line);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
 }
+/* Tombol HAPUS/bahaya: merah. */
 button.del {
   background: #b3261e;
   color: #fff !important;
 }
+/* HERO beranda: banner gradasi biru dengan sudut membulat. */
 .hero {
   background: linear-gradient(120deg, #0f2a43, #1d4468);
   color: #fff;
@@ -97,14 +123,17 @@ button.del {
   padding: 48px 32px;
   margin-bottom: 20px;
 }
+/* Judul hero. */
 .hero h1 {
   margin: 0 0 8px;
   font-size: 32px;
 }
+/* Teks pendek di bawah judul hero. */
 .hero p {
   margin: 0;
   color: #cfd8e3;
 }
+/* KARTU / KOTAK putih berbingkai (.card dan .box dipakai di banyak tempat). */
 .card,
 .box {
   background: #fff;
@@ -113,18 +142,22 @@ button.del {
   padding: 16px;
   margin-bottom: 16px;
 }
+/* GRID kartu properti di beranda: kolom otomatis, minimal 260px per kartu. */
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: 16px;
 }
+/* Kartu di dalam grid: tanpa padding agar foto penuh sampai tepi. */
 .grid .card {
   padding: 0;
   overflow: hidden;
 }
+/* Bagian isi teks kartu (di bawah foto). */
 .grid .card .b {
   padding: 14px;
 }
+/* PHOTO placeholder: area foto/thumbnail kartu (tinggi 170px, gambar background menutupi penuh). */
 .ph {
   height: 170px;
   background: linear-gradient(135deg, #dfe6ee, #c5d1de) center/cover;
@@ -134,15 +167,18 @@ button.del {
   color: var(--mut);
   font-size: 13px;
 }
+/* Teks harga: tebal dan besar. */
 .price {
   font-weight: 700;
   color: var(--navy);
   font-size: 18px;
 }
+/* Teks 'muted': abu-abu kecil untuk keterangan tambahan. */
 .mut {
   color: var(--mut);
   font-size: 13px;
 }
+/* BADGE status/tipe berbentuk pil. Warna per status ada pada aturan .tag.Nama di bawah. */
 .tag {
   display: inline-block;
   padding: 2px 10px;
@@ -151,32 +187,39 @@ button.del {
   background: #cfd8e3;
   color: var(--navy2);
 }
+/* Badge hijau: Tersedia / Selesai. */
 .tag.Tersedia,
 .tag.Selesai {
   background: #e3f4e8;
   color: #1b6b3a;
 }
+/* Badge merah: Terjual. */
 .tag.Terjual {
   background: #fde8e6;
   color: #b3261e;
 }
+/* Badge kuning: 'Dalam Negosiasi' (class diambil dari kata pertama status). */
 .tag.Dalam {
   background: #fff4dc;
   color: #8a6200;
 }
+/* Form bergaya grid: isian tersusun ke bawah dengan jarak 10px. */
 form.f {
   display: grid;
   gap: 10px;
 }
+/* Baris isian sejajar yang bisa turun ke bawah di layar sempit (flex-wrap). */
 .row {
   display: flex;
   gap: 10px;
   flex-wrap: wrap;
 }
+/* Anak langsung .row membagi lebar sama rata (flex: 1), minimal 130px. */
 .row > * {
   flex: 1;
   min-width: 130px;
 }
+/* Gaya seragam untuk input, select, dan textarea: lebar penuh, bingkai tipis, sudut membulat. */
 input,
 select,
 textarea {
@@ -187,15 +230,18 @@ textarea {
   font: inherit;
   background: #fff;
 }
+/* Teks label isian: kecil dan abu-abu. */
 label {
   font-size: 13px;
   color: var(--mut);
 }
+/* TABEL: lebar penuh, garis antar baris saja (border-collapse). */
 table {
   width: 100%;
   border-collapse: collapse;
   background: #fff;
 }
+/* Sel tabel (th & td): padding, garis bawah, rata kiri. */
 th,
 td {
   padding: 10px;
@@ -203,40 +249,48 @@ td {
   text-align: left;
   font-size: 14px;
 }
+/* Sel judul kolom: latar abu muda, teks navy. */
 th {
   background: #eef2f7;
   color: var(--navy);
 }
+/* Grid kartu statistik dashboard agen. */
 .stat {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
   gap: 12px;
 }
+/* Angka besar pada kartu statistik. */
 .stat .box b {
   font-size: 26px;
   color: var(--navy);
   display: block;
 }
+/* GALERI foto di halaman detail properti. */
 .gal {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
   gap: 8px;
 }
+/* Foto galeri: tinggi seragam 140px, object-fit: cover agar tidak gepeng. */
 .gal img {
   width: 100%;
   height: 140px;
   object-fit: cover;
   border-radius: 8px;
 }
+/* PESAN/flash: kotak hijau (sukses). */
 .msg {
   padding: 10px;
   border-radius: 6px;
   background: #e3f4e8;
   margin-bottom: 12px;
 }
+/* Varian error (merah). Dipakai bersama .msg: class 'msg err'. */
 .err {
   background: #fde8e6;
 }
+/* FOOTER: latar navy, tidak mengecil (flex-shrink: 0) dan menempel di bawah berkat layout flex pada body. */
 footer {
   background: var(--navy);
   color: #9fb0c3;
@@ -245,6 +299,7 @@ footer {
   text-align: center;
   flex-shrink: 0;
 }
+/* Baris judul footer (belum dipakai: footer.php saat ini hanya berisi satu baris teks). */
 footer .foot {
   display: flex;
   gap: 10px;
@@ -252,21 +307,25 @@ footer .foot {
   flex-wrap: wrap;
   margin-bottom: 6px;
 }
+/* Nama brand di footer (belum dipakai). */
 footer .foot strong {
   color: var(--gold);
   letter-spacing: 2px;
 }
+/* Teks hak cipta di footer (belum dipakai). */
 footer .copy {
   font-size: 12px;
 }
 
 /* ---- Negosiasi, percakapan, spesifikasi ---- */
+/* Badge kuning untuk status menunggu: Menunggu / Diajukan / Dihubungi. */
 .tag.Menunggu,
 .tag.Diajukan,
 .tag.Dihubungi {
   background: #fff4dc;
   color: #8a6200;
 }
+/* Badge hijau: Disetujui / Dikonfirmasi / Harga (Harga Disepakati) / Survei (Survei Dijadwalkan). */
 .tag.Disetujui,
 .tag.Dikonfirmasi,
 .tag.Harga,
@@ -274,15 +333,18 @@ footer .copy {
   background: #e3f4e8;
   color: #1b6b3a;
 }
+/* Badge merah: Ditolak / Dibatalkan. */
 .tag.Ditolak,
 .tag.Dibatalkan {
   background: #fde8e6;
   color: #b3261e;
 }
+/* Badge kuning: status 'Negosiasi Harga'. */
 .tag.Negosiasi {
   background: #fff4dc;
   color: #8a6200;
 }
+/* Kotak peringatan kuning (mis. 'masih ada usulan yang menunggu'). */
 .alert {
   padding: 10px 12px;
   border-radius: 6px;
@@ -291,10 +353,12 @@ footer .copy {
   margin: 10px 0;
   font-size: 14px;
 }
+/* Varian peringatan hijau. */
 .alert.ok {
   background: #e3f4e8;
   color: #1b6b3a;
 }
+/* Gelembung chat versi lama (dipakai neg_chat di negosiasi.php yang belum aktif). */
 .bub {
   max-width: 80%;
   padding: 8px 12px;
@@ -312,6 +376,7 @@ footer .copy {
   font-size: 11px;
   margin-bottom: 2px;
 }
+/* Elemen <details> 'Ajukan tandingan' (dipakai negosiasi.php). */
 details.counter {
   display: inline-block;
   margin-left: 4px;
@@ -321,24 +386,27 @@ details.counter summary {
   font-size: 13px;
   color: var(--navy2);
 }
+/* Form berjajar satu baris (display: inline). */
 .inline {
   display: inline;
 }
+/* Blok atribut khusus yang diberi atribut hidden harus benar-benar tersembunyi (menimpa display: flex dari .row). */
 .spek[hidden] {
   display: none;
 }
+/* Lencana kecil bulat. Catatan: ada dua deklarasi background; yang terakhir (#f3f4f6) yang berlaku. */
 .badge {
   display: inline-block;
   min-width: 20px;
   padding: 1px 7px;
   border-radius: 20px;
   background: #b3261e;
-  background:#f3f4f6;
+  background: #f3f4f6;
   font-size: 12px;
   text-align: center;
 }
 
-
+/* Pil nama + role user di navigasi. */
 .user-pill {
   color: #cfd8e3;
   font-size: 13px;
@@ -347,17 +415,19 @@ details.counter summary {
   background: rgba(255, 255, 255, 0.1);
   border-radius: 20px;
 }
+/* Tautan 'Keluar' berwarna merah muda. */
 .btn-logout {
   color: #fca5a5 !important;
   margin-left: 12px;
   font-size: 13px;
 }
+/* Garis bawah muncul saat kursor di atas 'Keluar'. */
 .btn-logout:hover {
   text-decoration: underline;
 }
 
-
 /* ---- Kartu Usulan Aktif (Pending) ---- */
+/* KARTU USULAN AKTIF di percakapan.php: latar kuning muda dengan garis kiri oranye. */
 .pending-box {
   background: #fffbeb;
   border: 1px solid #fde68a;
@@ -366,6 +436,7 @@ details.counter summary {
   padding: 16px;
   margin-bottom: 20px;
 }
+/* Judul kartu usulan aktif. */
 .pending-box h4 {
   margin: 0 0 10px 0;
   color: #92400e;
@@ -374,14 +445,17 @@ details.counter summary {
   align-items: center;
   gap: 8px;
 }
+/* Isi kartu usulan aktif. */
 .pending-body {
   font-size: 14px;
   color: #1f2933;
   margin-bottom: 12px;
 }
+/* Jarak antar baris keterangan usulan. */
 .pending-body p {
   margin: 6px 0;
 }
+/* Kotak catatan pengusul di dalam kartu usulan. */
 .pending-note {
   background: #ffffff;
   border: 1px solid #fef3c7;
@@ -391,28 +465,34 @@ details.counter summary {
   color: #78350f;
   font-size: 13px;
 }
+/* Baris tombol Setujui/Tolak. */
 .pending-actions {
   display: flex;
   gap: 10px;
   margin-top: 14px;
   flex-wrap: wrap;
 }
+/* Tombol SETUJUI: hijau. */
 .btn-approve {
   background: #059669 !important;
   color: #ffffff !important;
 }
+/* Hijau lebih gelap saat disorot kursor. */
 .btn-approve:hover {
   background: #047857 !important;
 }
+/* Tombol TOLAK: merah. */
 .btn-reject {
   background: #dc2626 !important;
   color: #ffffff !important;
 }
+/* Merah lebih gelap saat disorot kursor. */
 .btn-reject:hover {
   background: #b91c1c !important;
 }
 
 /* ---- WhatsApp Style Chat (Tampil Penuh Tanpa Scrollbox) ---- */
+/* DAFTAR CHAT: wadah percakapan dengan latar bermotif titik ala WhatsApp. */
 .chatlist {
   padding: 16px;
   background-color: #efeae2;
@@ -427,6 +507,7 @@ details.counter summary {
 }
 
 /* Pesan Masuk (Diterima dari Lawan Bicara) -> Berwarna Putih */
+/* GELEMBUNG PESAN MASUK (dari lawan bicara): putih, rata kiri. Catatan: class .chat juga dipakai wadah chat lama di negosiasi.php. */
 .chat {
   max-width: 75%;
   min-width: 140px;
@@ -441,6 +522,7 @@ details.counter summary {
   position: relative;
   word-wrap: break-word;
 }
+/* Baris nama pengirim di atas pesan. */
 .chat .chat-header {
   font-size: 12px;
   margin-bottom: 3px;
@@ -450,24 +532,29 @@ details.counter summary {
   align-items: center;
   gap: 6px;
 }
+/* Keterangan role pengirim (Anda/Agen/Pembeli). */
 .chat .chat-role {
   color: #64748b;
   font-size: 11px;
 }
+/* Isi teks pesan. */
 .chat .chat-body {
   line-height: 1.45;
   color: #1e293b;
 }
+/* Baris waktu kirim, rata kanan. */
 .chat .chat-time {
   text-align: right;
   margin-top: 3px;
 }
+/* Ukuran dan warna teks waktu. */
 .chat .chat-time small {
   font-size: 11px;
   color: #94a3b8;
 }
 
 /* Pesan Keluar (Dikirimkan oleh User Login / Mine) -> Berwarna Biru */
+/* GELEMBUNG PESAN KELUAR (milik user yang login): biru, rata kanan. */
 .chat.mine {
   align-self: flex-end;
   background: #2563eb;
@@ -476,20 +563,25 @@ details.counter summary {
   border-radius: 12px 12px 2px 12px;
   box-shadow: 0 1px 3px rgba(37, 99, 235, 0.25);
 }
+/* Warna header pada pesan milik sendiri. */
 .chat.mine .chat-header {
   color: #dbeafe;
 }
+/* Warna keterangan role pada pesan milik sendiri. */
 .chat.mine .chat-role {
   color: #bfdbfe;
 }
+/* Warna teks pesan milik sendiri (putih). */
 .chat.mine .chat-body {
   color: #ffffff;
 }
+/* Warna waktu pada pesan milik sendiri. */
 .chat.mine .chat-time small {
   color: #bfdbfe;
 }
 
 /* Chat Input Bar WhatsApp Style (Sejajar & Rapi) */
+/* BAR KETIK PESAN: kotak bulat berisi textarea dan tombol Kirim sejajar. */
 .chat-input-bar {
   display: flex;
   gap: 10px;
@@ -501,6 +593,7 @@ details.counter summary {
   margin-top: 14px;
   box-sizing: border-box;
 }
+/* Kolom ketik berbentuk kapsul; tinggi diatur JavaScript (script.js). */
 .chat-input-bar textarea {
   flex: 1;
   resize: none;
@@ -519,10 +612,12 @@ details.counter summary {
   box-sizing: border-box;
   display: block;
 }
+/* Efek garis biru saat kolom ketik aktif. */
 .chat-input-bar textarea:focus {
   border-color: #2563eb;
   box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
 }
+/* Tombol Kirim berwarna biru. */
 .chat-input-bar .btn-send {
   height: 44px;
   padding: 0 20px;
@@ -540,16 +635,21 @@ details.counter summary {
   flex-shrink: 0;
   margin: 0;
   box-sizing: border-box;
-  transition: background-color 0.2s ease, transform 0.1s ease;
+  transition:
+    background-color 0.2s ease,
+    transform 0.1s ease;
 }
+/* Biru lebih gelap saat disorot. */
 .chat-input-bar .btn-send:hover {
   background: #1d4ed8 !important;
 }
+/* Efek mengecil sedikit saat ditekan. */
 .chat-input-bar .btn-send:active {
   transform: scale(0.98);
 }
 
 /* Rupiah live preview badge */
+/* Lencana pratinjau format Rupiah di bawah kolom harga (dibuat oleh script.js). */
 .rupiah-live-badge {
   display: inline-block;
   margin-top: 5px;
@@ -563,12 +663,14 @@ details.counter summary {
 }
 
 /* Photo previews in admin */
+/* Wadah pratinjau foto yang akan diunggah (dibuat oleh script.js). */
 .foto-preview-grid {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
   margin-top: 10px;
 }
+/* Satu gambar pratinjau 90x90px. */
 .foto-preview-item {
   width: 90px;
   height: 90px;
@@ -578,6 +680,7 @@ details.counter summary {
 }
 
 /* Flash message close button */
+/* Tombol tutup (x) pada kotak pesan (dibuat oleh script.js). */
 .msg-close {
   float: right;
   cursor: pointer;
@@ -586,11 +689,13 @@ details.counter summary {
   margin-left: 12px;
   opacity: 0.7;
 }
+/* Tombol tutup menjadi lebih jelas saat disorot. */
 .msg-close:hover {
   opacity: 1;
 }
 
 /* Note pill in tables */
+/* Kotak kecil untuk menampilkan catatan pengusul di tabel riwayat usulan. */
 .note-pill {
   display: inline-block;
   background: #f8fafc;
@@ -602,8 +707,8 @@ details.counter summary {
   word-break: break-word;
 }
 
-
 /* ---- Modern Admin Dashboard Styles ---- */
+/* GRUP DASHBOARD MODEREN LAMA (.dash-*, .kpi-*): saat ini belum dipakai di halaman manapun; disiapkan untuk desain dashboard alternatif. */
 .dash-welcome {
   background: linear-gradient(135deg, #0f2a43 0%, #1e3a8a 50%, #2563eb 100%);
   color: #ffffff;
@@ -639,6 +744,7 @@ details.counter summary {
 }
 
 /* KPI Top Grid */
+/* Grid kartu KPI (belum dipakai). */
 .kpi-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -655,7 +761,9 @@ details.counter summary {
   flex-direction: column;
   position: relative;
   overflow: hidden;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
 }
 .kpi-card:hover {
   transform: translateY(-2px);
@@ -669,10 +777,18 @@ details.counter summary {
   right: 0;
   height: 4px;
 }
-.kpi-card.green::before { background: linear-gradient(90deg, #10b981, #059669); }
-.kpi-card.blue::before { background: linear-gradient(90deg, #3b82f6, #1d4ed8); }
-.kpi-card.amber::before { background: linear-gradient(90deg, #f59e0b, #d97706); }
-.kpi-card.purple::before { background: linear-gradient(90deg, #8b5cf6, #6d28d9); }
+.kpi-card.green::before {
+  background: linear-gradient(90deg, #10b981, #059669);
+}
+.kpi-card.blue::before {
+  background: linear-gradient(90deg, #3b82f6, #1d4ed8);
+}
+.kpi-card.amber::before {
+  background: linear-gradient(90deg, #f59e0b, #d97706);
+}
+.kpi-card.purple::before {
+  background: linear-gradient(90deg, #8b5cf6, #6d28d9);
+}
 
 .kpi-top {
   display: flex;
@@ -696,10 +812,22 @@ details.counter summary {
   justify-content: center;
   font-size: 20px;
 }
-.kpi-card.green .kpi-icon-wrap { background: #ecfdf5; color: #059669; }
-.kpi-card.blue .kpi-icon-wrap { background: #eff6ff; color: #2563eb; }
-.kpi-card.amber .kpi-icon-wrap { background: #fffbeb; color: #d97706; }
-.kpi-card.purple .kpi-icon-wrap { background: #faf5ff; color: #7c3aed; }
+.kpi-card.green .kpi-icon-wrap {
+  background: #ecfdf5;
+  color: #059669;
+}
+.kpi-card.blue .kpi-icon-wrap {
+  background: #eff6ff;
+  color: #2563eb;
+}
+.kpi-card.amber .kpi-icon-wrap {
+  background: #fffbeb;
+  color: #d97706;
+}
+.kpi-card.purple .kpi-icon-wrap {
+  background: #faf5ff;
+  color: #7c3aed;
+}
 
 .kpi-value {
   font-size: 22px;
@@ -715,6 +843,7 @@ details.counter summary {
 }
 
 /* Quick Actions Strip */
+/* Baris tombol aksi cepat dashboard (belum dipakai). */
 .dash-actions-strip {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -733,7 +862,7 @@ details.counter summary {
   font-weight: 600;
   font-size: 14px;
   transition: all 0.2s ease;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
 }
 .dash-btn-action:hover {
   background: #f8fafc;
@@ -754,12 +883,14 @@ details.counter summary {
 }
 
 /* Two Column Layout */
+/* Tata letak dua kolom dashboard (belum dipakai). */
 .dash-columns {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 20px;
   margin-bottom: 24px;
 }
+/* MEDIA QUERY: pada layar selebar 860px ke bawah, dua kolom dashboard menjadi satu kolom (responsif). */
 @media (max-width: 860px) {
   .dash-columns {
     grid-template-columns: 1fr;
@@ -805,10 +936,10 @@ details.counter summary {
   font-size: 13px;
 }
 
-
 /* ---- Visual Dashboard Elements (Clean & Focused) ---- */
+/* KARTU NILAI PENJUALAN di dashboard admin (admin/index.php): gradasi biru dengan angka besar. */
 .v-omzet-card {
-  background: linear-gradient(135deg, #064e3b 0%, #047857 50%, #059669 100%);
+  background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #1d4ed8 100%);
   color: #ffffff;
   border-radius: 12px;
   padding: 22px 24px;
@@ -818,6 +949,7 @@ details.counter summary {
   margin-top: 10px;
   box-shadow: 0 4px 14px rgba(5, 150, 105, 0.2);
 }
+/* Ikon pada kartu nilai penjualan (belum dipakai). */
 .v-omzet-icon {
   width: 56px;
   height: 56px;
@@ -829,12 +961,14 @@ details.counter summary {
   font-size: 28px;
   flex-shrink: 0;
 }
+/* Angka total nilai penjualan. */
 .v-omzet-val {
   font-size: 28px;
   font-weight: 700;
   line-height: 1.2;
   color: #ffffff;
 }
+/* Keterangan di bawah nilai penjualan. */
 .v-omzet-sub {
   color: #a7f3d0;
   font-size: 13px;
@@ -842,47 +976,68 @@ details.counter summary {
 }
 
 /* Visual Stat Grid */
+/* GRID KARTU STATISTIK di dashboard admin (jumlah properti & permintaan per status). */
 .v-stat-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 16px;
   margin-bottom: 8px;
 }
+/* Satu kartu statistik: garis tebal di sisi kiri yang warnanya ditentukan class warna di bawah. */
 .v-card {
   background: #ffffff;
   border-radius: 10px;
   padding: 16px 20px;
   border: 1px solid #e2e8f0;
-  box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
   display: flex;
   justify-content: space-between;
   align-items: center;
   border-left: 5px solid #94a3b8;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
 }
+/* Kartu terangkat sedikit saat disorot kursor. */
 .v-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 14px rgba(0,0,0,0.07);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.07);
 }
-.v-card.green { border-left-color: #10b981; }
-.v-card.amber { border-left-color: #f59e0b; }
-.v-card.red { border-left-color: #ef4444; }
-.v-card.blue { border-left-color: #3b82f6; }
-.v-card.cyan { border-left-color: #06b6d4; }
-.v-card.purple { border-left-color: #8b5cf6; }
+/* Warna garis kiri kartu per varian: green, amber, red, blue, cyan, purple. */
+.v-card.green {
+  border-left-color: #10b981;
+}
+.v-card.amber {
+  border-left-color: #f59e0b;
+}
+.v-card.red {
+  border-left-color: #ef4444;
+}
+.v-card.blue {
+  border-left-color: #3b82f6;
+}
+.v-card.cyan {
+  border-left-color: #06b6d4;
+}
+.v-card.purple {
+  border-left-color: #8b5cf6;
+}
 
+/* Angka besar pada kartu statistik. */
 .v-card-num {
   font-size: 26px;
   font-weight: 700;
   color: #0f172a;
   line-height: 1;
 }
+/* Label di bawah angka. */
 .v-card-lbl {
   font-size: 13px;
   color: #64748b;
   margin-top: 6px;
   font-weight: 600;
 }
+/* Ikon bulat pada kartu statistik (belum dipakai). */
 .v-card-icon {
   font-size: 24px;
   width: 44px;
@@ -892,14 +1047,33 @@ details.counter summary {
   align-items: center;
   justify-content: center;
 }
-.v-card.green .v-card-icon { background: #ecfdf5; color: #059669; }
-.v-card.amber .v-card-icon { background: #fffbeb; color: #d97706; }
-.v-card.red .v-card-icon { background: #fef2f2; color: #dc2626; }
-.v-card.blue .v-card-icon { background: #eff6ff; color: #2563eb; }
-.v-card.cyan .v-card-icon { background: #ecfeff; color: #0891b2; }
-.v-card.purple .v-card-icon { background: #faf5ff; color: #7c3aed; }
+.v-card.green .v-card-icon {
+  background: #ecfdf5;
+  color: #059669;
+}
+.v-card.amber .v-card-icon {
+  background: #fffbeb;
+  color: #d97706;
+}
+.v-card.red .v-card-icon {
+  background: #fef2f2;
+  color: #dc2626;
+}
+.v-card.blue .v-card-icon {
+  background: #eff6ff;
+  color: #2563eb;
+}
+.v-card.cyan .v-card-icon {
+  background: #ecfeff;
+  color: #0891b2;
+}
+.v-card.purple .v-card-icon {
+  background: #faf5ff;
+  color: #7c3aed;
+}
 
 /* Visual Multi-Segment Progress Bar */
+/* BAR PROGRES multi-segmen (belum dipakai; persentasenya sudah dihitung di admin/index.php). */
 .v-bar-container {
   background: #f1f5f9;
   border-radius: 8px;
@@ -907,15 +1081,28 @@ details.counter summary {
   overflow: hidden;
   display: flex;
   margin: 12px 0 24px;
-  box-shadow: inset 0 1px 2px rgba(0,0,0,0.05);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05);
 }
+/* Satu segmen bar; warna mengikuti class green/amber/red/blue/cyan/purple. */
 .v-bar-seg {
   height: 100%;
   transition: width 0.4s ease;
 }
-.v-bar-seg.green { background: #10b981; }
-.v-bar-seg.amber { background: #f59e0b; }
-.v-bar-seg.red { background: #ef4444; }
-.v-bar-seg.blue { background: #3b82f6; }
-.v-bar-seg.cyan { background: #06b6d4; }
-.v-bar-seg.purple { background: #8b5cf6; }
+.v-bar-seg.green {
+  background: #10b981;
+}
+.v-bar-seg.amber {
+  background: #f59e0b;
+}
+.v-bar-seg.red {
+  background: #ef4444;
+}
+.v-bar-seg.blue {
+  background: #3b82f6;
+}
+.v-bar-seg.cyan {
+  background: #06b6d4;
+}
+.v-bar-seg.purple {
+  background: #8b5cf6;
+}
