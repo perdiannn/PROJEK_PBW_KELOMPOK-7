@@ -50,6 +50,9 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             $pdo->prepare('INSERT INTO permintaan(id_user,id_properti,pesan) VALUES(?,?,?)')->execute([$u['id'], $id, $pesan]);
             // ID pengajuan yang baru dibuat, dipakai untuk usulan dan redirect.
             $nid = (int)$pdo->lastInsertId();
+            // Simpan pesan pertama pembeli ke riwayat komunikasi.
+            $pdo->prepare('INSERT INTO pesan(id_permintaan,id_pengirim,isi) VALUES(?,?,?)')
+                ->execute([$nid, $u['id'], $pesan]);
             // Usulan awal dari pembeli (opsional): jadwal survei & harga tawaran, menunggu persetujuan agen
             // Jika pembeli mengisi usulan jadwal survei -> simpan sebagai usulan 'Jadwal' (menunggu persetujuan agen).
             if (!empty($_POST['tgl'])) neg_buat($pdo, $nid, (int)$u['id'], 'Jadwal');
@@ -108,7 +111,7 @@ require 'includes/header.php'; ?>
     <p class="mut"><?= e($r['lokasi']) ?> · Agen: <?= e($r['agen']) ?><?= $r['telepon_agen'] && $r['telepon_agen'] !== '-' ? ' (' . e($r['telepon_agen']) . ')' : '' ?></p>
     <?php /* GALERI FOTO: tampil semua foto, atau placeholder bila belum ada. */ ?>
     <div class="gal"><?php foreach ($fotos as $x): ?><img src="uploads/<?= e($x) ?>" alt=""><?php endforeach;
-                                                                                        if (!$fotos) echo '<div class="ph" style="grid-column:1/-1">Belum ada foto</div>'; ?></div>
+        if (!$fotos) echo '<div class="ph" style="grid-column:1/-1">Belum ada foto</div>'; ?></div>
     <?php /* TABEL SPESIFIKASI: array_chunk membagi data jadi 2 pasang label-nilai per baris. */ ?>
     <?php if ($info): ?>
         <table style="margin-top:16px">

@@ -62,7 +62,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $cfg = TIPE_PROPERTI[$tipe] ?? null;
 
         // Agen harus aktif, kecuali tidak diganti saat edit
-        // Cek bahwa agen yang dipilih benar-benar berrole agen dan statusnya Aktif.
+        // Cek bahwa agen yang dipilih benar-benar berperan sebagai agen dan statusnya Aktif.
         $cekAgen = $pdo->prepare('SELECT status_akun FROM users WHERE id_user = ? AND role = "agen"');
         $cekAgen->execute([$idAgen]);
         $stAgen = $cekAgen->fetchColumn();
@@ -124,7 +124,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
 
             // Upload foto
-            // UPLOAD FOTO (boleh banyak file). Lewati file bermasalah atau lebih dari 2 MB (2097152 byte).
+            // UPLOAD FOTO (boleh banyak file). Lewati file bermasalah atau lebih dari 2 MB.
             foreach ($_FILES['foto']['tmp_name'] ?? [] as $i => $t) {
                 if (!$t || $_FILES['foto']['error'][$i] || $_FILES['foto']['size'][$i] > 2097152) continue;
                 // Validasi jenis file dari ISI file (finfo), bukan dari ekstensi: hanya JPG, PNG, WEBP yang diterima.

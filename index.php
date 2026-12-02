@@ -56,11 +56,14 @@ require 'includes/header.php'; ?>
     </div>
 </form>
 <?php /* GRID KARTU PROPERTI: satu kartu per properti, seluruh kartu adalah tautan ke detail.php?id=... */ ?>
-<div class="grid"><?php foreach ($rows as $r): ?><a class="card" href="detail.php?id=<?= $r['id_properti'] ?>">
+<div class="grid"><?php foreach ($rows as $r): ?>
+    <a class="card" href="detail.php?id=<?= $r['id_properti'] ?>">
             <?php /* Thumbnail: jika ada foto dipakai sebagai background-image, jika tidak tampil teks 'Belum ada foto'. */ ?>
             <div class="ph" <?= $r['foto'] ? 'style="background-image:url(uploads/' . e($r['foto']) . ')"' : '' ?>><?= $r['foto'] ? '' : 'Belum ada foto' ?></div>
             <?php /* Badge status & tipe. strtok(status, ' ') mengambil kata pertama sebagai nama class CSS (mis. 'Dalam' dari 'Dalam Negosiasi'). */ ?>
-            <div class="b"><span class="tag <?= strtok($r['status'], ' ') ?>"><?= e($r['status']) ?></span> <span class="tag"><?= e($r['tipe']) ?></span>
+            <div class="b">
+                <span class="tag <?= strtok($r['status'], ' ') ?>"><?= e($r['status']) ?></span> 
+                <span class="tag"><?= e($r['tipe']) ?></span>
                 <h3 style="margin:8px 0 4px;color:#1f2933"><?= e($r['judul']) ?></h3>
                 <?php /* Lokasi + ringkasan luas sesuai tipe (fungsi ringkas_luas dari properti_tipe.php). */ ?>
                 <div class="mut"><?= e($r['lokasi']) ?><?= ringkas_luas($r) ? ' · ' . e(ringkas_luas($r)) : '' ?></div>
@@ -68,6 +71,6 @@ require 'includes/header.php'; ?>
             </div>
         </a>
     <?php endforeach;
-                    // Jika tidak ada properti yang cocok dengan filter, tampilkan pesan kosong.
-                    if (!$rows) echo '<p class="mut">Tidak ada properti yang cocok.</p>'; ?></div>
+    // Jika tidak ada properti yang cocok dengan filter, tampilkan pesan kosong.
+    if (!$rows) echo '<p class="mut">Tidak ada properti yang cocok.</p>'; ?></div>
 <?php require 'includes/footer.php';

@@ -56,7 +56,7 @@ require '../includes/header.php';
 </div>
 
 <?php /* Tombol pintas ke daftar pengajuan dan katalog publik. */ ?>
-<div class="actions" style="margin-top:20px">
+<div class="actions" style="margin-top:20px; gap:20px">
     <a class="btn" href="permintaan.php">Lihat Pengajuan & Chat Pembeli</a>
     <a class="btn sec" href="<?= BASE ?>/">Lihat Katalog Publik</a>
 </div>

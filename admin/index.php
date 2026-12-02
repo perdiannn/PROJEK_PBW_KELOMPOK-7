@@ -50,7 +50,7 @@ require '../includes/header.php';
 
 <!-- Tombol Aksi Cepat Admin -->
 <?php /* Tombol aksi cepat: kelola properti, kelola akun agen, dan monitoring pengajuan (read-only). */ ?>
-<div class="actions" style="margin-bottom:24px; display:flex; gap:12px; flex-wrap:wrap;">
+<div class="actions" style="margin-bottom:24px; display:flex; gap:20px; flex-wrap:wrap;">
     <a class="btn" href="properti.php">Kelola Properti</a>
     <a class="btn" href="akun.php">Kelola Akun Agen</a>
     <a class="btn" href="permintaan.php">Monitoring Pengajuan</a>

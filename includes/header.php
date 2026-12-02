@@ -26,7 +26,10 @@ $u = user();
     <?php /* BILAH NAVIGASI (menempel di atas karena CSS position: sticky). */ ?>
     <header class="nav">
         <div class="wrap navinner">
-            <a class="logo" href="<?= BASE ?>/">SIPRO</a>
+            <a class="logo" href="<?= BASE ?>/">
+                <img src="<?= BASE ?>/assets/sipro.png" alt="Logo SIPRO">
+                <span>SIPRO</span>
+            </a>
             <nav>
                 <a href="<?= BASE ?>/">Katalog Properti</a>
                 <?php /* Jika sudah login: tampilkan menu sesuai role. Jika belum: tombol Masuk & Daftar (lihat bagian else di bawah). */ ?>

@@ -65,13 +65,77 @@ main.wrap {
   margin-left: 18px;
   font-size: 14px;
 }
+/* ---- HEADER NAVIGATION BUTTON ---- */
+/* Susunan menu navigasi */
+.nav nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.nav nav > a {
+  margin-left: 0;
+}
+.nav nav > a:not(.btn):not(.btn-logout) {
+  padding: 9px 12px;
+  border-radius: 7px;
+  font-weight: 500;
+  transition: background 0.2s ease;
+}
+.nav nav > a:not(.btn):not(.btn-logout):hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+/* Tombol Daftar */
+.nav nav > a.btn {
+  margin-left: 0;
+  padding: 9px 16px;
+  background: var(--gold);
+  color: var(--navy) !important;
+  border: 1px solid var(--gold);
+  border-radius: 7px;
+  font-weight: 600;
+}
+.nav nav > a.btn:hover {
+  background: #b99550;
+  border-color: #b99550;
+}
+/* Tombol Keluar */
+.nav nav > a.btn-logout {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 0;
+  padding: 8px 14px;
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(248, 113, 113, 0.4);
+  border-radius: 7px;
+  color: #fca5a5 !important;
+  font-size: 13px;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+.nav nav > a.btn-logout:hover {
+  background: #dc2626;
+  border-color: #dc2626;
+  color: #fff !important;
+  text-decoration: none;
+}
 /* Logo SIPRO: tebal, huruf renggang, warna emas. */
+/* Logo SIPRO */
 .nav .logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
   font-weight: 700;
   letter-spacing: 3px;
   font-size: 20px;
   color: var(--gold);
   margin: 0;
+}
+.nav .logo img {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
 }
 /* Baris tombol aksi (tombol berjajar dengan jarak 10px). */
 .actions {
@@ -406,14 +470,21 @@ details.counter summary {
   text-align: center;
 }
 
+/* ---- USER ROLE BADGE ---- */
 /* Pil nama + role user di navigasi. */
 .user-pill {
-  color: #cfd8e3;
-  font-size: 13px;
-  margin-left: 14px;
-  padding: 4px 10px;
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 20px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #e2e8f0;
+    font-size: 13px;
+    font-weight: 500;
+    margin-left: 10px;
+    padding: 7px 12px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 8px;
+    white-space: nowrap;
 }
 /* Tautan 'Keluar' berwarna merah muda. */
 .btn-logout {
@@ -939,7 +1010,7 @@ details.counter summary {
 /* ---- Visual Dashboard Elements (Clean & Focused) ---- */
 /* KARTU NILAI PENJUALAN di dashboard admin (admin/index.php): gradasi biru dengan angka besar. */
 .v-omzet-card {
-  background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #1d4ed8 100%);
+  background: whitesmoke;
   color: #ffffff;
   border-radius: 12px;
   padding: 22px 24px;
@@ -966,11 +1037,11 @@ details.counter summary {
   font-size: 28px;
   font-weight: 700;
   line-height: 1.2;
-  color: #ffffff;
+  color: #000000;
 }
 /* Keterangan di bawah nilai penjualan. */
 .v-omzet-sub {
-  color: #a7f3d0;
+  color: #000000;
   font-size: 13px;
   margin-top: 4px;
 }
