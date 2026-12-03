@@ -25,9 +25,11 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         header('Location: ' . $dest);
         exit;
     }
+    
     // Jika sampai sini berarti login gagal. Pesan dibuat umum agar tidak membocorkan apakah email terdaftar.
     if (!$err) $err = 'Email atau password salah.';
 }
+
 // Judul halaman, lalu muat header.
 $title = 'Masuk';
 require 'includes/header.php'; ?>
