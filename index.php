@@ -1,3 +1,4 @@
+
 <?php require 'config.php';
 // index.php - BERANDA / KATALOG PROPERTI (halaman publik, tanpa login).
 // Menampilkan kartu properti + form filter (lokasi, tipe, status, rentang harga).
@@ -74,3 +75,4 @@ require 'includes/header.php'; ?>
     // Jika tidak ada properti yang cocok dengan filter, tampilkan pesan kosong.
     if (!$rows) echo '<p class="mut">Tidak ada properti yang cocok.</p>'; ?></div>
 <?php require 'includes/footer.php';
+
