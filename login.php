@@ -40,6 +40,6 @@ require 'includes/header.php'; ?>
     <?php if ($err): ?><div class="msg err"><?= e($err) ?></div><?php endif; ?>
     <?php /* FORM LOGIN: email & password, dilindungi token csrf(). */ ?>
     <form class="f" method="post"><?= csrf() ?><input type="email" name="email" placeholder="Email" required><input type="password" name="password" placeholder="Password" required><button>Masuk</button></form>
-    <p class="mut">Belum punya akun? <a href="register.php">Daftar</a></p>
+    <p class="mut">Belum punya akun? <a href="register.php">Daftar Sekarang</a></p>
 </div>
 <?php require 'includes/footer.php';

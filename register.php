@@ -38,6 +38,7 @@ require 'includes/header.php'; ?>
     <input type="tel" name="telepon" placeholder="Nomor telepon" required>
     <input type="password" name="password" placeholder="Password" required>
     <button>Daftar</button>
+    <p class="mut">Sudah memiliki akun? <a href="login.php">Masuk</a></p>
 </form>
 </div>
 <?php require 'includes/footer.php';

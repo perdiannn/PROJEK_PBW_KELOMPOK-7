@@ -180,13 +180,13 @@ require 'includes/header.php'; ?>
             <button class="btn btn-send">Kirim</button>
         </form>
     <?php else: ?>
-        <p class="mut" style="margin-top:10px; font-size:13px;"><i>Administrator hanyamemantau percakapan dalam mode baca (read-only).</i></p>
+        <p class="mut" style="margin-top:10px; font-size:13px;"><i>Administrator hanya memantau percakapan dalam mode baca (read-only).</i></p>
     <?php endif; ?>
 </div>
 <div class="box">
     <?php /* KOTAK USULAN: jadwal survei & kesepakatan harga. */ ?>
     <h3>Usulan Jadwal & Kesepakatan Harga</h3>
-    <p class="mut" style="margin-top:0;">Pihak yang mengajukan usulan tidak dapat menyetujui usulannya sendiri. Persetujuan hanya dapat diberikan oleh pihak agen.</p>
+    <p class="mut" style="margin-top:0;">Pihak yang mengajukan usulan tidak dapat menyetujui usulannya sendiri. Persetujuan hanya dapat diberikan oleh pihak terkait.</p>
 
     <?php
     // Mencari usulan yang masih 'Menunggu' (aktif). Daftar sudah urut terbaru di atas.
@@ -232,7 +232,7 @@ require 'includes/header.php'; ?>
                 </div>
                 <?php /* Bagi pengusul: hanya info bahwa usulannya menunggu tanggapan pihak lawan. */ ?>
             <?php elseif ((int)$activeProposal['id_pengusul'] === (int)$u['id']): ?>
-                <small class="mut">ℹAnda yang mengajukan usulan ini. Menunggu tanggapan dari pihak agen.</small>
+                <small class="mut">ℹAnda yang mengajukan usulan ini. Menunggu tanggapan dari pihak terkait.</small>
             <?php endif; ?>
         </div>
     <?php endif; ?>
