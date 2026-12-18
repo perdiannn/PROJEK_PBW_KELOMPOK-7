@@ -1,3 +1,9 @@
+SIPRO — Sistem Informasi Penjualan Properti
+
+SIPRO (Sistem Informasi Penjualan Properti) adalah platform berbasis internet yang dirancang untuk mempermudah pengaturan informasi serta proses penjualan properti secara terpadu. Sistem ini berfungsi untuk menghubungkan Admin, Agen, dan Pembeli di dalam satu tempat guna mendukung usaha pencarian properti, pengajuan minat, komunikasi, negosiasi harga, penjadwalan survei, hingga dokumentasi transaksi penjualan. SIPRO menawarkan katalog properti yang dilengkapi dengan gambar, rincian harga, lokasi, dan spesifikasi agar calon pembeli dapat menemukan properti yang sesuai dengan kebutuhan mereka. Di samping itu, sistem ini menyediakan fitur komunikasi dua arah antara agen dan pembeli untuk memfasilitasi setiap proses pengajuan, kesepakatan jadwal, serta negosiasi harga agar dapat diatur dan dipantau dengan lebih sistematis.
+
+Projek ini sebagai suatu penerapan pengembangan aplikasi berbasis web dan desain basis data menggunakan MySQL, dengan penekanan pada pengelolaan data yang terstruktur, hubungan antar tabel, serta penerapan integritas data dalam proses penjualan properti.
+
 Latar Belakang SIPRO:
 
 Perkembangan teknologi mendorong sektor properti untuk memanfaatkan platform digital dalam pencarian informasi dan transaksi. Proses pemasaran dan pencatatan yang masih dilakukan secara manual dapat menyulitkan calon pembeli memperoleh informasi serta meningkatkan risiko kesalahan dalam pengelolaan data (Wijayanto dkk., 2025; Rahmaddion & Arrribe, 2024).
